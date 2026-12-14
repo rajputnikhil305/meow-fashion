@@ -112,6 +112,10 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'THE MEOW FASHION API', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'THE MEOW FASHION API' });
 });
