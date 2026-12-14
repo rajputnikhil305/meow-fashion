@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
 
+const connectDB = require('./config/db');
 const { sanitizeRequestMiddleware, apiLimiter, formLimiter } = require('./middleware/securityMiddleware');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const settingsController = require('./controllers/settingsController');
@@ -113,6 +114,19 @@ app.use('/api', (req, res, next) => {
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'THE MEOW FASHION API' });
+});
+
+// Ensure MongoDB connects lazily when deployed directly as a Vercel Express service
+app.use('/api', async (req, res, next) => {
+  if (!process.env.MONGODB_URI) {
+    return next();
+  }
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    return next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
