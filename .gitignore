@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+server/node_modules/
+frontend/node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+vercel-env/*.env
+!vercel-env/*.env.example
+vercel-import/
+.vercel
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+
+# Logs & runtime
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Uploaded local dev files (if any)
+server/uploads/
+!.gitkeep

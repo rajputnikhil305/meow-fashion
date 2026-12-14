@@ -1,0 +1,16 @@
+{
+  "name": "the-meow-fashion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "THE MEOW FASHION – WOMEN'S BOUTIQUE (MERN Full-Stack E-Commerce Platform)",
+  "scripts": {
+    "dev": "node dev.js",
+    "start": "node dev.js",
+    "install:all": "npm --prefix server install && npm --prefix frontend install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "seed:admin": "npm --prefix server run seed:admin",
+    "seed:products": "npm --prefix server run seed:products"
+  }
+}

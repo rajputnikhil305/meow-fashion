@@ -1,0 +1,35 @@
+{
+  "name": "the-meow-fashion-server",
+  "version": "1.0.0",
+  "description": "Backend API for THE MEOW FASHION – WOMEN'S BOUTIQUE",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed:admin": "node scripts/createAdmin.js",
+    "seed:products": "node scripts/seedProducts.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "ecommerce",
+    "thrift",
+    "mern",
+    "women-fashion"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.5.1",
+    "compression": "^1.7.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.4",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6"
+  }
+}

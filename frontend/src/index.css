@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #F8F3EA;
+    color: #292929;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-charcoal bg-charcoal/95 px-6 py-2.5 text-sm font-medium tracking-wide text-white backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sage-dark hover:bg-sage-dark/90 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-charcoal/20 bg-white/75 px-6 py-2.5 text-sm font-medium tracking-wide text-charcoal backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-charcoal/45 hover:bg-white/95 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-sage {
+    @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-sage/30 bg-sage/90 px-6 py-2.5 text-sm font-medium tracking-wide text-white backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-sage-dark/95 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .glass-option {
+    @apply rounded-md border border-charcoal/15 bg-white/75 backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sage/50 hover:bg-white/95 hover:shadow-sm;
+  }
+
+  .card-hover {
+    @apply border border-charcoal/10 bg-white/95 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-sage/45 hover:bg-white hover:shadow-md;
+  }
+
+  .input-boutique {
+    @apply w-full rounded-md border border-charcoal/20 bg-white/90 px-3.5 py-2.5 text-sm text-charcoal backdrop-blur-sm transition-all duration-200 placeholder:text-charcoal/40 focus:border-sage focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/20;
+  }
+
+  .card-boutique {
+    @apply rounded-xl border border-charcoal/10 bg-white/90 shadow-sm backdrop-blur-sm;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  @keyframes shimmerWave {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #E9DED0 25%, #F8F3EA 50%, #E9DED0 75%);
+    background-size: 200% 100%;
+    animation: shimmerWave 1.5s infinite linear;
+  }
+}
