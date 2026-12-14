@@ -2,7 +2,7 @@
   "name": "the-meow-fashion-server",
   "version": "1.0.0",
   "description": "Backend API for THE MEOW FASHION – WOMEN'S BOUTIQUE",
-  "main": "server.js",
+  "main": "app.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
