@@ -20,7 +20,8 @@ const ensureInitialAdminIfMissing = async () => {
   const existingAdminCount = await User.countDocuments({ role: 'admin' });
   if (existingAdminCount > 0) return;
 
-  const existingUser = await User.findOne({ email }).select('+password');
+  await User.ensureRoleScopedEmailIndex();
+  const existingUser = await User.findOne({ email, role: 'admin' }).select('+password');
   if (existingUser) {
     existingUser.role = 'admin';
     existingUser.isActive = true;

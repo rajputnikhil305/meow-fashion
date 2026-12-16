@@ -31,12 +31,17 @@ export default function ProductCard({ product, onQuickView }) {
   return (
     <div className="group card-hover flex h-full flex-col overflow-hidden rounded-lg">
       <div className="relative aspect-[3/4] max-h-[340px] w-full overflow-hidden bg-beige/30">
-        <Link to={`/product/${product.slug || product._id}`} className="block h-full w-full">
+        <Link
+          to={`/product/${product.slug || product._id}`}
+          draggable={false}
+          className="block h-full w-full"
+        >
           {imgUrl ? (
             <img
               src={imgUrl}
               alt={product.name}
               loading="lazy"
+              draggable={false}
               className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           ) : (

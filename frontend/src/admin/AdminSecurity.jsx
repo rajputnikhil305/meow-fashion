@@ -63,7 +63,7 @@ export default function AdminSecurity() {
       setNewEmail(data.user?.email || normalizedEmail);
       toast.success(data.message || 'Admin security credentials updated.');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update admin credentials.');
+      toast.error(err.response?.data?.message || err.message || 'Failed to update admin credentials.');
     } finally {
       setSaving(false);
     }
@@ -76,7 +76,7 @@ export default function AdminSecurity() {
       updateAdminSession(data.token, data.user);
       toast.success(data.message || 'All other admin sessions revoked.');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to revoke sessions.');
+      toast.error(err.response?.data?.message || err.message || 'Failed to revoke sessions.');
     } finally {
       setRevoking(false);
     }
@@ -125,7 +125,7 @@ export default function AdminSecurity() {
               />
             </div>
             <p className="mt-1 text-[11px] text-charcoal/60">
-              Current active email: <span className="font-medium text-charcoal">{adminUser?.email}</span>
+              Current active email: <span className="font-medium text-charcoal">{adminUser?.email}</span>. Admin portal credentials are isolated from storefront customer accounts.
             </p>
           </div>
 

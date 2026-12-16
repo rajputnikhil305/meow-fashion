@@ -30,7 +30,6 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, 'Email is required'],
-      unique: true,
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
@@ -93,11 +92,34 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    adminCredentialsRotated: {
+      type: Boolean,
+      default: false,
+      select: false,
+    },
   },
   { timestamps: true }
 );
 
+// Enforce unique email per role so storefront customers cannot create duplicate accounts,
+// while the store owner can independently use any email (including their own) for Admin Security.
+userSchema.index({ email: 1, role: 1 }, { unique: true });
 userSchema.index({ role: 1 });
+
+userSchema.statics.ensureRoleScopedEmailIndex = async function ensureRoleScopedEmailIndex() {
+  if (mongoose.connection.readyState !== 1) return;
+  try {
+    const indexes = await this.collection.indexes();
+    for (const idx of indexes) {
+      if (idx.unique && idx.key && idx.key.email === 1 && !idx.key.role) {
+        await this.collection.dropIndex(idx.name);
+      }
+    }
+    await this.collection.createIndex({ email: 1, role: 1 }, { unique: true });
+  } catch {
+    // Ignore if collection does not exist yet or index sync is already clean
+  }
+};
 
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;

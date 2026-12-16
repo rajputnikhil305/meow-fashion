@@ -245,6 +245,10 @@ export default function HorizontalCarousel({
           touchActiveRef.current = false;
           pauseUntilRef.current = performance.now() + 1400;
         }}
+        onTouchCancel={() => {
+          touchActiveRef.current = false;
+          pauseUntilRef.current = performance.now() + 1400;
+        }}
         onWheel={(e) => {
           if (Math.abs(e.deltaX) > 2 || e.shiftKey) {
             stopTween();
@@ -253,8 +257,13 @@ export default function HorizontalCarousel({
         }}
         onDragStart={(e) => e.preventDefault()}
         onClickCapture={handleClickCapture}
-        className={`no-scrollbar flex w-full touch-pan-x overflow-x-auto pb-1 select-none ${
-          dragging || autoScroll ? 'cursor-grab scroll-auto' : 'cursor-grab scroll-smooth snap-x snap-proximity'
+        style={{
+          touchAction: 'pan-x pan-y',
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehaviorX: 'contain',
+        }}
+        className={`no-scrollbar flex w-full overflow-x-auto overflow-y-hidden pb-1 select-none ${
+          dragging || autoScroll ? 'cursor-grab scroll-auto' : 'cursor-grab'
         } ${dragging ? 'cursor-grabbing' : ''} ${trackClassName}`}
       >
         {children}

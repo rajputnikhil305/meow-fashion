@@ -70,7 +70,7 @@ exports.register = async (req, res, next) => {
       return res.status(400).json({ message: 'Passwords do not match.' });
     }
 
-    const existing = await User.findOne({ email });
+    const existing = await User.findOne({ email, role: 'customer' });
     if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
@@ -103,7 +103,9 @@ exports.login = async (req, res, next) => {
       return res.status(400).json({ message: 'Email and password are required.' });
     }
 
-    const user = await User.findOne({ email }).select('+password +tokenVersion +failedLoginAttempts +lockUntil');
+    const user = await User.findOne({ email, role: 'customer' }).select(
+      '+password +tokenVersion +failedLoginAttempts +lockUntil'
+    );
     if (user && user.lockUntil && user.lockUntil > new Date()) {
       return res.status(429).json({
         message: 'Too many failed sign-in attempts. Please wait 15 minutes before trying again.',
@@ -153,10 +155,20 @@ exports.adminLogin = async (req, res, next) => {
       envEmail && envPassword && envPassword !== 'ChangeThisStrongPassword123!'
     );
 
-    if (hasEnvAdmin && timingSafeEqualString(email, envEmail)) {
+    const dbConnected = mongoose.connection.readyState === 1;
+    let rotatedAdminExists = false;
+    if (dbConnected) {
+      rotatedAdminExists = Boolean(
+        await User.findOne({ role: 'admin', adminCredentialsRotated: true }).select('_id')
+      );
+    }
+
+    if (!rotatedAdminExists && hasEnvAdmin && timingSafeEqualString(email, envEmail)) {
       if (!timingSafeEqualString(password, envPassword)) {
-        if (mongoose.connection.readyState === 1) {
-          const existing = await User.findOne({ email: envEmail }).select('+failedLoginAttempts +lockUntil');
+        if (dbConnected) {
+          const existing = await User.findOne({ email: envEmail, role: 'admin' }).select(
+            '+failedLoginAttempts +lockUntil'
+          );
           if (existing && existing.lockUntil && existing.lockUntil > new Date()) {
             return res.status(429).json({
               message: 'Too many failed administrator attempts. Please wait 15 minutes before trying again.',
@@ -169,8 +181,11 @@ exports.adminLogin = async (req, res, next) => {
         return res.status(401).json({ message: 'Invalid administrator credentials.' });
       }
 
-      if (mongoose.connection.readyState === 1) {
-        let adminUser = await User.findOne({ email: envEmail }).select('+tokenVersion +failedLoginAttempts +lockUntil');
+      if (dbConnected) {
+        await User.ensureRoleScopedEmailIndex();
+        let adminUser = await User.findOne({ email: envEmail, role: 'admin' }).select(
+          '+tokenVersion +failedLoginAttempts +lockUntil'
+        );
         if (adminUser && adminUser.lockUntil && adminUser.lockUntil > new Date()) {
           return res.status(429).json({
             message: 'Too many failed administrator attempts. Please wait 15 minutes before trying again.',
@@ -186,8 +201,7 @@ exports.adminLogin = async (req, res, next) => {
             isActive: true,
           });
         } else {
-          if (adminUser.role !== 'admin' || !adminUser.isActive) {
-            adminUser.role = 'admin';
+          if (!adminUser.isActive) {
             adminUser.isActive = true;
             await adminUser.save({ validateBeforeSave: false });
           }
@@ -214,11 +228,13 @@ exports.adminLogin = async (req, res, next) => {
       });
     }
 
-    if (mongoose.connection.readyState !== 1 && User.findOne === mongoose.Model.findOne) {
+    if (!dbConnected && User.findOne === mongoose.Model.findOne) {
       return res.status(401).json({ message: 'Invalid administrator credentials.' });
     }
 
-    const user = await User.findOne({ email }).select('+password +tokenVersion +failedLoginAttempts +lockUntil');
+    const user = await User.findOne({ email, role: 'admin' }).select(
+      '+password +tokenVersion +failedLoginAttempts +lockUntil'
+    );
     if (user && user.lockUntil && user.lockUntil > new Date()) {
       return res.status(429).json({
         message: 'Too many failed administrator attempts. Please wait 15 minutes before trying again.',
@@ -330,7 +346,7 @@ exports.forgotPassword = async (req, res, next) => {
       'If an account exists for those details, a 6-digit verification OTP has been sent to your registered inbox.';
     const resetSession = createResetSession(email);
 
-    const user = await User.findOne({ email }).select(
+    const user = await User.findOne({ email, role: 'customer' }).select(
       '+passwordResetOtpHash +passwordResetOtpExpires +passwordResetOtpAttempts'
     );
     // Always return uniform response to prevent user enumeration and never leak email/OTP
@@ -387,7 +403,7 @@ exports.verifyResetOtp = async (req, res, next) => {
       return res.status(400).json({ message: 'Valid session and 6-digit numeric OTP are required.' });
     }
 
-    const user = await User.findOne({ email }).select(
+    const user = await User.findOne({ email, role: 'customer' }).select(
       '+passwordResetOtpHash +passwordResetOtpExpires +passwordResetOtpAttempts'
     );
 
@@ -437,7 +453,7 @@ exports.resetPasswordWithOtp = async (req, res, next) => {
       return res.status(400).json({ message: 'Passwords do not match.' });
     }
 
-    const user = await User.findOne({ email }).select(
+    const user = await User.findOne({ email, role: 'customer' }).select(
       '+password +tokenVersion +passwordResetOtpHash +passwordResetOtpExpires +passwordResetOtpAttempts'
     );
 
@@ -618,13 +634,35 @@ exports.updateAdminCredentials = async (req, res, next) => {
       return res.status(400).json({ message: 'Current admin password is required to verify this change.' });
     }
 
-    const admin = await User.findById(req.user._id).select('+password +tokenVersion');
-    if (!admin || admin.role !== 'admin') {
-      return res.status(403).json({ message: 'Administrator account required.' });
+    if (typeof User.ensureRoleScopedEmailIndex === 'function') {
+      await User.ensureRoleScopedEmailIndex();
     }
 
-    if (!(await admin.matchPassword(currentPassword))) {
-      return res.status(401).json({ message: 'Current password is incorrect.' });
+    let admin = null;
+    if (req.user._id === 'env-admin') {
+      const envPassword = String(process.env.ADMIN_PASSWORD || '');
+      if (!envPassword || !timingSafeEqualString(currentPassword, envPassword)) {
+        return res.status(401).json({ message: 'Current password is incorrect.' });
+      }
+      admin = await User.findOne({ email: req.user.email, role: 'admin' }).select('+password +tokenVersion');
+      if (!admin) {
+        admin = new User({
+          name: (process.env.ADMIN_NAME || 'Store Owner').trim(),
+          email: req.user.email,
+          phone: (process.env.ADMIN_PHONE || '').trim(),
+          password: currentPassword,
+          role: 'admin',
+          isActive: true,
+        });
+      }
+    } else {
+      admin = await User.findById(req.user._id).select('+password +tokenVersion');
+      if (!admin || admin.role !== 'admin') {
+        return res.status(403).json({ message: 'Administrator account required.' });
+      }
+      if (!(await admin.matchPassword(currentPassword))) {
+        return res.status(401).json({ message: 'Current password is incorrect.' });
+      }
     }
 
     const emailChanged = Boolean(newEmailRaw && newEmailRaw !== admin.email);
@@ -638,9 +676,13 @@ exports.updateAdminCredentials = async (req, res, next) => {
       if (!EMAIL_REGEX.test(newEmailRaw)) {
         return res.status(400).json({ message: 'Please provide a valid email address.' });
       }
-      const existing = await User.findOne({ email: newEmailRaw, _id: { $ne: admin._id } });
-      if (existing) {
-        return res.status(409).json({ message: 'An account with that email already exists.' });
+      const existingAdmin = await User.findOne({
+        email: newEmailRaw,
+        role: 'admin',
+        _id: { $ne: admin._id },
+      });
+      if (existingAdmin) {
+        return res.status(409).json({ message: 'Another admin account already uses this email.' });
       }
       admin.email = newEmailRaw;
     }
@@ -659,11 +701,12 @@ exports.updateAdminCredentials = async (req, res, next) => {
     }
 
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
+    admin.adminCredentialsRotated = true;
     admin.failedLoginAttempts = 0;
     admin.lockUntil = undefined;
     await admin.save();
 
-    const token = generateToken(admin._id, admin.role, admin.tokenVersion);
+    const token = generateToken(admin._id, admin.role, admin.tokenVersion, admin.email);
     res.json({
       token,
       user: sanitizeUser(admin),
@@ -676,7 +719,11 @@ exports.updateAdminCredentials = async (req, res, next) => {
 
 exports.revokeAdminSessions = async (req, res, next) => {
   try {
-    const admin = await User.findById(req.user._id).select('+tokenVersion');
+    const admin =
+      req.user._id === 'env-admin'
+        ? await User.findOne({ email: req.user.email, role: 'admin' }).select('+tokenVersion')
+        : await User.findById(req.user._id).select('+tokenVersion');
+
     if (!admin || admin.role !== 'admin') {
       return res.status(403).json({ message: 'Administrator account required.' });
     }
@@ -684,7 +731,7 @@ exports.revokeAdminSessions = async (req, res, next) => {
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
     await admin.save({ validateBeforeSave: false });
 
-    const token = generateToken(admin._id, admin.role, admin.tokenVersion);
+    const token = generateToken(admin._id, admin.role, admin.tokenVersion, admin.email);
     res.json({
       token,
       user: sanitizeUser(admin),

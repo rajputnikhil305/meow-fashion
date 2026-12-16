@@ -1,5 +1,6 @@
 const dns = require('node:dns');
 const mongoose = require('mongoose');
+const User = require('../models/User');
 
 let cachedConnectionPromise = null;
 
@@ -27,6 +28,7 @@ const connectDB = async () => {
     try {
       const conn = await mongoose.connect(uri, options);
       console.log(`MongoDB connected: ${conn.connection.host}`);
+      await User.ensureRoleScopedEmailIndex();
       return conn;
     } catch (err) {
       // On Windows / certain ISP or local DNS resolvers, Node's c-ares SRV lookup
@@ -46,6 +48,7 @@ const connectDB = async () => {
       dns.setServers(['8.8.8.8', '1.1.1.1']);
       const conn = await mongoose.connect(uri, options);
       console.log(`MongoDB connected: ${conn.connection.host}`);
+      await User.ensureRoleScopedEmailIndex();
       return conn;
     }
   })();

@@ -704,3 +704,109 @@ test('POST /api/admin/login validates against ADMIN_EMAIL and ADMIN_PASSWORD env
     else process.env.ADMIN_PASSWORD = prevPass;
   }
 });
+
+test('User enforces role-scoped email uniqueness: storefront rejects duplicate customer emails while admin can reuse customer email', async () => {
+  const indexes = User.schema.indexes();
+  const hasCompoundUnique = indexes.some(
+    ([keys, opts]) => keys.email === 1 && keys.role === 1 && opts?.unique === true
+  );
+  const hasGlobalUniqueEmail = indexes.some(
+    ([keys, opts]) => keys.email === 1 && !keys.role && opts?.unique === true
+  );
+  assert.equal(hasCompoundUnique, true);
+  assert.equal(hasGlobalUniqueEmail, false);
+
+  const { register, updateAdminCredentials } = require('../controllers/authController');
+  const origFindById = User.findById;
+  const origFindOne = User.findOne;
+  const origEnsure = User.ensureRoleScopedEmailIndex;
+  try {
+    User.ensureRoleScopedEmailIndex = async () => {};
+
+    // 1. Storefront registration still rejects duplicate customer email with 409
+    User.findOne = async (query) => {
+      assert.equal(query.role, 'customer');
+      return { _id: 'cust-1', email: query.email, role: 'customer' };
+    };
+    let regStatus = 200;
+    let regBody = null;
+    await register(
+      {
+        body: {
+          name: 'Shopper',
+          email: 'owner.personal@example.com',
+          password: 'Password123!',
+          confirmPassword: 'Password123!',
+        },
+      },
+      {
+        status(code) {
+          regStatus = code;
+          return this;
+        },
+        json(data) {
+          regBody = data;
+          return this;
+        },
+      },
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(regStatus, 409);
+    assert.match(regBody.message, /already exists/i);
+
+    // 2. Admin Security only checks conflicting admin role, allowing owner's customer email
+    const fakeAdmin = {
+      _id: '507f1f77bcf86cd799439011',
+      name: 'Owner',
+      email: 'old.admin@example.com',
+      role: 'admin',
+      isActive: true,
+      tokenVersion: 1,
+      adminCredentialsRotated: false,
+      async matchPassword(pw) {
+        return pw === 'CurrentAdmin#2026!';
+      },
+      async save() {},
+    };
+    User.findById = () => ({ select: async () => fakeAdmin });
+    User.findOne = async (query) => {
+      assert.equal(query.role, 'admin');
+      return null;
+    };
+
+    let admStatus = 200;
+    let admBody = null;
+    await updateAdminCredentials(
+      {
+        user: { _id: fakeAdmin._id, role: 'admin' },
+        body: {
+          currentPassword: 'CurrentAdmin#2026!',
+          newEmail: 'owner.personal@example.com',
+        },
+      },
+      {
+        status(code) {
+          admStatus = code;
+          return this;
+        },
+        json(data) {
+          admBody = data;
+          return this;
+        },
+      },
+      (err) => {
+        throw err;
+      }
+    );
+    assert.equal(admStatus, 200);
+    assert.equal(fakeAdmin.email, 'owner.personal@example.com');
+    assert.equal(fakeAdmin.adminCredentialsRotated, true);
+    assert.equal(admBody.user.email, 'owner.personal@example.com');
+  } finally {
+    User.findById = origFindById;
+    User.findOne = origFindOne;
+    User.ensureRoleScopedEmailIndex = origEnsure;
+  }
+});

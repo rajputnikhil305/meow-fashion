@@ -137,7 +137,13 @@ export default function HeroSlider() {
           <div
             ref={mobileTrackRef}
             onScroll={(e) => handleTrackScroll(e.currentTarget)}
-            className="no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+            onTouchCancel={() => pauseTemporarily(3000)}
+            style={{
+              touchAction: 'pan-x pan-y',
+              WebkitOverflowScrolling: 'touch',
+              overscrollBehaviorX: 'contain',
+            }}
+            className="no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth"
           >
             {slides.map((slide, idx) => {
               const fallbackImg =

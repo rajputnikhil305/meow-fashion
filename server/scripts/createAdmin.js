@@ -18,8 +18,9 @@ const createAdmin = async () => {
   }
 
   await connectDB();
+  await User.ensureRoleScopedEmailIndex();
 
-  let user = await User.findOne({ email }).select('+password');
+  let user = await User.findOne({ email, role: 'admin' }).select('+password');
   if (user) {
     user.role = 'admin';
     user.isActive = true;
