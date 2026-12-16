@@ -137,22 +137,6 @@ export default function Navbar() {
   return (
     <>
       <header ref={searchContainerRef} className="sticky top-0 z-40 w-full">
-        {settings?.announcementEnabled && (settings?.announcementText || (settings?.couponPromoEnabled && settings?.couponPromoText)) && (
-          <div className="bg-charcoal px-4 py-1.5 text-center text-xs tracking-wide text-cream">
-            <span>{settings.announcementText}</span>
-            {settings?.couponPromoEnabled &&
-              settings?.couponPromoText &&
-              !String(settings.announcementText || '')
-                .toLowerCase()
-                .includes(String(settings.couponPromoText).toLowerCase()) && (
-                <span>
-                  {settings.announcementText ? ' • ' : ''}
-                  {settings.couponPromoText}
-                </span>
-              )}
-          </div>
-        )}
-
         <div className="border-b border-charcoal/10 bg-cream/95 backdrop-blur-md">
           {/* Row 1: Brand & Icons (Desktop nav appears only at xl >= 1280px) */}
           <div className="flex w-full items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 md:px-8 lg:px-12">
