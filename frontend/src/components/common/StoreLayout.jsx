@@ -1,6 +1,7 @@
 import Navbar from '../navbar/Navbar';
 import Footer from '../footer/Footer';
 import FloatingUtilities from './FloatingUtilities';
+import PwaInstallPrompt from './PwaInstallPrompt';
 
 export default function StoreLayout({ children }) {
   return (
@@ -9,6 +10,7 @@ export default function StoreLayout({ children }) {
       <main className="w-full flex-1">{children}</main>
       <Footer />
       <FloatingUtilities />
+      <PwaInstallPrompt />
     </div>
   );
 }

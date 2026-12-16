@@ -7,6 +7,7 @@ import ProductCard from '../components/products/ProductCard';
 import QuickViewModal from '../components/products/QuickViewModal';
 import PageBackBar from '../components/common/PageBackBar';
 import { ProductGridSkeleton } from '../components/common/SkeletonLoaders';
+import { SeoHead } from '../components/common/SeoManager';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
 const CONDITIONS = ['Like New', 'Excellent', 'Good'];
@@ -375,8 +376,26 @@ export default function Shop() {
       ? `Search: "${currentSearchQuery}"`
       : COLLECTION_TITLES[currentCollection] || 'Shop All';
 
+  const shopSeoTitle = `${pageHeading} | THE MEOW FASHION – WOMEN'S BOUTIQUE`;
+  const shopSeoDesc = currentCategory
+    ? `Shop curated ${activeCategoryObj?.name || currentCategory} at THE MEOW FASHION. Inspected women's boutique clothing with exact measurements.`
+    : currentSearchQuery
+      ? `Search results for "${currentSearchQuery}" at THE MEOW FASHION women's boutique.`
+      : "Shop curated women's boutique clothing—dresses, tops, kurtis, denim, skirts, and co-ord sets at THE MEOW FASHION.";
+  const shopCanonical = currentCategory
+    ? `/shop?category=${encodeURIComponent(currentCategory)}`
+    : currentCollection
+      ? `/shop?collection=${encodeURIComponent(currentCollection)}`
+      : '/shop';
+
   return (
     <div className="w-full px-4 py-3 md:px-8 md:py-4 lg:px-12">
+      <SeoHead
+        title={shopSeoTitle}
+        description={shopSeoDesc}
+        canonicalPath={shopCanonical}
+        noIndex={Boolean(currentSearchQuery)}
+      />
       {/* Compact Back Navigation + Current Page Only */}
       <PageBackBar
         title={pageHeading}

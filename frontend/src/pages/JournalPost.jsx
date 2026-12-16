@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import api, { resolveImageUrl } from '../services/api';
 import { ListCardSkeleton } from '../components/common/SkeletonLoaders';
 import PageBackBar from '../components/common/PageBackBar';
+import { SeoHead } from '../components/common/SeoManager';
 
 export default function JournalPost() {
   const { slug } = useParams();
@@ -34,8 +35,32 @@ export default function JournalPost() {
     );
   }
 
+  const articleSlugPath = `/journal/${post.slug || slug}`;
+  const articleDesc = (post.excerpt || post.content || post.title).slice(0, 160);
+  const articleImg = post.coverImage?.url ? resolveImageUrl(post.coverImage.url) : undefined;
+
   return (
     <article className="w-full px-4 py-3 md:px-8 md:py-4 lg:px-12">
+      <SeoHead
+        title={`${post.title} | Fashion Journal – THE MEOW FASHION`}
+        description={articleDesc}
+        image={articleImg}
+        canonicalPath={articleSlugPath}
+        type="article"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: post.title,
+          description: articleDesc,
+          image: articleImg ? [articleImg] : undefined,
+          datePublished: post.createdAt,
+          dateModified: post.updatedAt || post.createdAt,
+          publisher: {
+            '@type': 'Organization',
+            name: "THE MEOW FASHION – WOMEN'S BOUTIQUE",
+          },
+        }}
+      />
       <PageBackBar title={post.title} badge={post.category || null} fallbackTo="/journal" />
 
       <div className="card-boutique overflow-hidden">

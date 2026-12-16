@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import api, { resolveImageUrl } from '../services/api';
+import { SeoHead } from '../components/common/SeoManager';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
@@ -247,9 +248,42 @@ export default function ProductDetails() {
   const measurementEntries = Object.entries(product.measurements || {}).filter(
     ([k, v]) => v && k !== 'notes'
   );
+  const seoImages = images.map((img) => resolveImageUrl(img.url)).filter(Boolean);
+  const productSlugPath = `/product/${product.slug || product._id}`;
+  const productDescription = (product.description || `${product.name} at THE MEOW FASHION women's boutique.`).slice(0, 160);
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: seoImages,
+    description: productDescription,
+    sku: product.sku || product._id,
+    brand: {
+      '@type': 'Brand',
+      name: product.brand || 'THE MEOW FASHION',
+    },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'INR',
+      price: String(product.sellingPrice || 0),
+      availability: outOfStock
+        ? 'https://schema.org/OutOfStock'
+        : 'https://schema.org/InStock',
+      url: `https://themeowfashion.vercel.app${productSlugPath}`,
+    },
+  };
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-4 md:px-8 md:py-6 lg:px-12">
+      <SeoHead
+        title={`${product.name} – ₹${product.sellingPrice} | THE MEOW FASHION`}
+        description={productDescription}
+        keywords={`${product.name}, ${product.category?.name || "women's boutique"}, ${product.brand || 'THE MEOW FASHION'}`}
+        image={seoImages[0]}
+        canonicalPath={productSlugPath}
+        type="product"
+        jsonLd={productJsonLd}
+      />
       <PageBackBar
         title={product.name}
         badge={product.category?.name || null}

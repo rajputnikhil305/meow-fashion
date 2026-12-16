@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import PageBackBar from '../components/common/PageBackBar';
+import { SeoHead } from '../components/common/SeoManager';
 
 export default function NotFound() {
   return (
     <div className="w-full px-4 py-3 md:px-8 md:py-4 lg:px-12">
+      <SeoHead title="Page Not Found | THE MEOW FASHION" noIndex />
       <PageBackBar title="Page Not Found" />
       <div className="mx-auto max-w-xl py-16 text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sage-dark">

@@ -7,6 +7,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { ProtectedRoute, AdminRoute } from './routes/ProtectedRoute';
 import StoreLayout from './components/common/StoreLayout';
 import ScrollToTop from './components/common/ScrollToTop';
+import { RouteSeoSync } from './components/common/SeoManager';
 
 // Customer Pages
 import Home from './pages/Home';
@@ -54,6 +55,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteSeoSync />
       <StoreSettingsProvider>
         <AuthProvider>
           <CartProvider>

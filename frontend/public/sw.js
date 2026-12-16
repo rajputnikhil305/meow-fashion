@@ -1,7 +1,6 @@
-const CACHE_VERSION = 'tmf-pwa-v1';
+const CACHE_VERSION = 'tmf-pwa-v2';
 const APP_SHELL_URLS = [
   '/',
-  '/manifest.webmanifest',
   '/assets/meow-fashion-logo.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -40,8 +39,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API calls, admin routes, or uploads
+  // Never cache SW, manifest, SEO files, API calls, admin routes, or uploads
   if (
+    url.pathname === '/sw.js' ||
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/sitemap.xml' ||
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/kriti/admin') ||
     url.pathname.startsWith('/uploads')
