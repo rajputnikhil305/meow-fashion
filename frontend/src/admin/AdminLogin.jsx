@@ -14,7 +14,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
 
   if (isAdminAuthenticated) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/kriti/admin" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -23,7 +23,7 @@ export default function AdminLogin() {
     try {
       await loginAdmin(email, password);
       toast.success('Signed in to Admin Panel');
-      navigate('/admin/dashboard', { replace: true });
+      navigate('/kriti/admin', { replace: true });
     } catch (err) {
       toast.error(err.message || 'Invalid administrator credentials.');
     } finally {

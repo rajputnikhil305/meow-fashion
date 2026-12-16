@@ -93,7 +93,7 @@ export default function ProductForm({ productId = null }) {
         })
         .catch((err) => {
           toast.error(err.message);
-          navigate('/admin/products');
+          navigate('/kriti/admin/products');
         })
         .finally(() => setLoading(false));
     }
@@ -231,7 +231,7 @@ export default function ProductForm({ productId = null }) {
         const { data } = await api.post('/admin/products', payload);
         toast.success(data.message || 'Product published!');
       }
-      navigate('/admin/products');
+      navigate('/kriti/admin/products');
     } catch (err) {
       toast.error(err.message || 'Failed to save product.');
     } finally {
@@ -680,7 +680,7 @@ export default function ProductForm({ productId = null }) {
       <div className="flex flex-wrap justify-end gap-3">
         <button
           type="button"
-          onClick={() => navigate('/admin/products')}
+          onClick={() => navigate('/kriti/admin/products')}
           className="btn-secondary"
         >
           Cancel

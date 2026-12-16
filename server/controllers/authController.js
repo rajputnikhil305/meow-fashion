@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const { generateToken } = require('../utils/generateToken');
 const { cleanString } = require('../utils/sanitize');
@@ -131,6 +132,12 @@ exports.login = async (req, res, next) => {
   }
 };
 
+const timingSafeEqualString = (a, b) => {
+  const hashA = crypto.createHash('sha256').update(String(a || '')).digest();
+  const hashB = crypto.createHash('sha256').update(String(b || '')).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+};
+
 exports.adminLogin = async (req, res, next) => {
   try {
     const email = cleanString(req.body.email, { maxLength: 120, allowNewlines: false }).toLowerCase();
@@ -138,6 +145,77 @@ exports.adminLogin = async (req, res, next) => {
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required.' });
+    }
+
+    const envEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const envPassword = String(process.env.ADMIN_PASSWORD || '');
+    const hasEnvAdmin = Boolean(
+      envEmail && envPassword && envPassword !== 'ChangeThisStrongPassword123!'
+    );
+
+    if (hasEnvAdmin && timingSafeEqualString(email, envEmail)) {
+      if (!timingSafeEqualString(password, envPassword)) {
+        if (mongoose.connection.readyState === 1) {
+          const existing = await User.findOne({ email: envEmail }).select('+failedLoginAttempts +lockUntil');
+          if (existing && existing.lockUntil && existing.lockUntil > new Date()) {
+            return res.status(429).json({
+              message: 'Too many failed administrator attempts. Please wait 15 minutes before trying again.',
+            });
+          }
+          if (existing) {
+            await applyFailedLoginAttempt(existing);
+          }
+        }
+        return res.status(401).json({ message: 'Invalid administrator credentials.' });
+      }
+
+      if (mongoose.connection.readyState === 1) {
+        let adminUser = await User.findOne({ email: envEmail }).select('+tokenVersion +failedLoginAttempts +lockUntil');
+        if (adminUser && adminUser.lockUntil && adminUser.lockUntil > new Date()) {
+          return res.status(429).json({
+            message: 'Too many failed administrator attempts. Please wait 15 minutes before trying again.',
+          });
+        }
+        if (!adminUser) {
+          adminUser = await User.create({
+            name: (process.env.ADMIN_NAME || 'Store Owner').trim(),
+            email: envEmail,
+            phone: (process.env.ADMIN_PHONE || '').trim(),
+            password: envPassword,
+            role: 'admin',
+            isActive: true,
+          });
+        } else {
+          if (adminUser.role !== 'admin' || !adminUser.isActive) {
+            adminUser.role = 'admin';
+            adminUser.isActive = true;
+            await adminUser.save({ validateBeforeSave: false });
+          }
+          await clearFailedLoginState(adminUser);
+        }
+
+        const token = generateToken(adminUser._id, 'admin', adminUser.tokenVersion, envEmail);
+        return res.json({
+          token,
+          user: sanitizeUser(adminUser),
+        });
+      }
+
+      const token = generateToken(null, 'admin', 0, envEmail);
+      return res.json({
+        token,
+        user: {
+          _id: 'env-admin',
+          name: (process.env.ADMIN_NAME || 'Store Owner').trim(),
+          email: envEmail,
+          role: 'admin',
+          isActive: true,
+        },
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1 && User.findOne === mongoose.Model.findOne) {
+      return res.status(401).json({ message: 'Invalid administrator credentials.' });
     }
 
     const user = await User.findOne({ email }).select('+password +tokenVersion +failedLoginAttempts +lockUntil');
@@ -159,7 +237,7 @@ exports.adminLogin = async (req, res, next) => {
     }
 
     await clearFailedLoginState(user);
-    const token = generateToken(user._id, user.role, user.tokenVersion);
+    const token = generateToken(user._id, user.role, user.tokenVersion, user.email);
     res.json({
       token,
       user: sanitizeUser(user),

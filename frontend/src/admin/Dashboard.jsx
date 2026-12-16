@@ -253,7 +253,7 @@ export default function Dashboard() {
           <h2 className="font-serif text-lg font-semibold text-charcoal">
             Recent Orders
           </h2>
-          <Link to="/admin/whatsapp-orders" className="text-xs font-medium text-sage-dark underline">
+          <Link to="/kriti/admin/whatsapp-orders" className="text-xs font-medium text-sage-dark underline">
             Manage WhatsApp Orders
           </Link>
         </div>

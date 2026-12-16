@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginAdmin = async (email, password) => {
-    const { data } = await api.post('/auth/admin/login', { email, password });
+    const { data } = await api.post('/admin/login', { email, password });
     localStorage.setItem('tmf_admin_token', data.token);
     setAdminUser(data.user);
     return data.user;

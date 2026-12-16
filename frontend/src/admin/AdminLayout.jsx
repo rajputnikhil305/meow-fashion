@@ -26,21 +26,21 @@ import BrandLogo from '../components/common/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/products', label: 'All Products', icon: Shirt, end: true },
-  { to: '/admin/products/new', label: 'Add Product', icon: PlusCircle },
-  { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/whatsapp-orders', label: 'WhatsApp Orders', icon: MessageCircle },
-  { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/admin/customers', label: 'Customers', icon: Users },
-  { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent },
-  { to: '/admin/hero-slider', label: 'Hero Slider', icon: Image },
-  { to: '/admin/campaign-poster', label: 'Campaign Poster', icon: LayoutTemplate },
-  { to: '/admin/journal', label: 'Fashion Journal', icon: BookOpen },
-  { to: '/admin/reviews', label: 'Reviews', icon: Star },
-  { to: '/admin/inquiries', label: 'Inquiries & List', icon: Mail },
-  { to: '/admin/settings', label: 'Store Settings', icon: Settings },
-  { to: '/admin/security', label: 'Admin Security', icon: ShieldCheck },
+  { to: '/kriti/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/kriti/admin/products', label: 'All Products', icon: Shirt, end: true },
+  { to: '/kriti/admin/products/new', label: 'Add Product', icon: PlusCircle },
+  { to: '/kriti/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/kriti/admin/whatsapp-orders', label: 'WhatsApp Orders', icon: MessageCircle },
+  { to: '/kriti/admin/inventory', label: 'Inventory', icon: Boxes },
+  { to: '/kriti/admin/customers', label: 'Customers', icon: Users },
+  { to: '/kriti/admin/coupons', label: 'Coupons', icon: TicketPercent },
+  { to: '/kriti/admin/hero-slider', label: 'Hero Slider', icon: Image },
+  { to: '/kriti/admin/campaign-poster', label: 'Campaign Poster', icon: LayoutTemplate },
+  { to: '/kriti/admin/journal', label: 'Fashion Journal', icon: BookOpen },
+  { to: '/kriti/admin/reviews', label: 'Reviews', icon: Star },
+  { to: '/kriti/admin/inquiries', label: 'Inquiries & List', icon: Mail },
+  { to: '/kriti/admin/settings', label: 'Store Settings', icon: Settings },
+  { to: '/kriti/admin/security', label: 'Admin Security', icon: ShieldCheck },
 ];
 
 export default function AdminLayout() {
@@ -50,7 +50,7 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     logoutAdmin();
-    navigate('/admin/login');
+    navigate('/kriti/admin', { replace: true });
   };
 
   const linkClass = ({ isActive }) =>
@@ -159,7 +159,7 @@ export default function AdminLayout() {
               Signed in as <strong>{adminUser?.name || 'Admin'}</strong>
             </span>
             <Link
-              to="/admin/products/new"
+              to="/kriti/admin/products/new"
               className="btn-primary px-4 py-2 text-xs"
             >
               + Add Product

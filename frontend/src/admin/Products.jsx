@@ -161,7 +161,7 @@ export default function Products() {
             <Trash2 className="h-3.5 w-3.5" />
             Delete All Demo Products
           </button>
-          <Link to="/admin/products/new" className="btn-primary">
+          <Link to="/kriti/admin/products/new" className="btn-primary">
             <Plus className="h-4 w-4" /> Add New Product
           </Link>
         </div>
@@ -410,7 +410,7 @@ export default function Products() {
                             <Eye className="h-4 w-4" />
                           </Link>
                           <Link
-                            to={`/admin/products/${prod._id}/edit`}
+                            to={`/kriti/admin/products/${prod._id}/edit`}
                             className="rounded-lg p-1.5 text-sage-dark hover:bg-sage/15"
                             title="Edit Product"
                           >

@@ -8,14 +8,21 @@ const getJwtSecret = () => {
   return secret;
 };
 
-const generateToken = (userId, role, tokenVersion = 0) => {
+const generateToken = (userId, role, tokenVersion = 0, email = undefined) => {
   const expiresIn =
     role === 'admin'
       ? process.env.ADMIN_JWT_EXPIRES_IN || '12h'
       : process.env.JWT_EXPIRES_IN || '7d';
 
+  const payload = {
+    role,
+    tv: Number(tokenVersion || 0),
+  };
+  if (userId) payload.id = userId;
+  if (email) payload.email = String(email).toLowerCase();
+
   return jwt.sign(
-    { id: userId, role, tv: Number(tokenVersion || 0) },
+    payload,
     getJwtSecret(),
     {
       expiresIn,

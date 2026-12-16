@@ -16,7 +16,10 @@ const settingsController = require('../controllers/settingsController');
 const blogController = require('../controllers/blogController');
 const reviewController = require('../controllers/reviewController');
 
-// Every admin route requires valid JWT AND role === 'admin'
+// Admin authentication endpoint (public, strictly rate-limited)
+router.post('/login', adminAuthLimiter, authController.adminLogin);
+
+// Every remaining admin route requires valid JWT AND role === 'admin'
 router.use(protect, adminOnly);
 
 // Dashboard & Analytics

@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ListCardSkeleton } from '../components/common/SkeletonLoaders';
+import AdminLogin from '../admin/AdminLogin';
 
 export const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -19,7 +20,6 @@ export const ProtectedRoute = ({ children }) => {
 
 export const AdminRoute = ({ children }) => {
   const { isAdminAuthenticated, loading } = useAuth();
-  const location = useLocation();
 
   if (loading) {
     return (
@@ -30,7 +30,7 @@ export const AdminRoute = ({ children }) => {
   }
 
   if (!isAdminAuthenticated) {
-    return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
+    return <AdminLogin />;
   }
 
   return children;

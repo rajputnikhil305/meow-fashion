@@ -14,6 +14,23 @@ const protect = async (req, res, next) => {
     }
 
     const decoded = verifyToken(token);
+
+    if (!decoded.id && decoded.role === 'admin' && decoded.email) {
+      const envAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+      if (!envAdminEmail || String(decoded.email).toLowerCase() !== envAdminEmail) {
+        return res.status(401).json({ message: 'Invalid or expired admin session. Please log in again.' });
+      }
+      req.user = {
+        _id: 'env-admin',
+        name: (process.env.ADMIN_NAME || 'Store Owner').trim(),
+        email: envAdminEmail,
+        role: 'admin',
+        isActive: true,
+        tokenVersion: 0,
+      };
+      return next();
+    }
+
     const user = await User.findById(decoded.id).select('-password +tokenVersion');
 
     if (!user) {

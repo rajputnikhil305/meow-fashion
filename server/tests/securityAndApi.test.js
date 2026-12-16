@@ -652,3 +652,55 @@ test('updateAdminCredentials rotates admin email, password, and tokenVersion', a
     User.findOne = origFindOne;
   }
 });
+
+test('POST /api/admin/login validates against ADMIN_EMAIL and ADMIN_PASSWORD env and issues valid admin JWT', async () => {
+  const prevEmail = process.env.ADMIN_EMAIL;
+  const prevPass = process.env.ADMIN_PASSWORD;
+  try {
+    process.env.ADMIN_EMAIL = 'kriti.owner@themeowfashion.com';
+    process.env.ADMIN_PASSWORD = 'KritiStrongAdmin#2026!';
+
+    const badRes = await invokeExpress('POST', '/api/admin/login', {
+      body: { email: 'kriti.owner@themeowfashion.com', password: 'WrongPassword123!' },
+    });
+    assert.equal(badRes.status, 401);
+
+    const okRes = await invokeExpress('POST', '/api/admin/login', {
+      body: { email: 'kriti.owner@themeowfashion.com', password: 'KritiStrongAdmin#2026!' },
+    });
+    assert.equal(okRes.status, 200);
+    assert.ok(okRes.body.token);
+    assert.equal(okRes.body.user.role, 'admin');
+    assert.equal(okRes.body.user.email, 'kriti.owner@themeowfashion.com');
+
+    const decoded = verifyToken(okRes.body.token);
+    assert.equal(decoded.role, 'admin');
+    assert.equal(decoded.email, 'kriti.owner@themeowfashion.com');
+
+    const { protect } = require('../middleware/authMiddleware');
+    let nextCalled = false;
+    let statusCode = 200;
+    const req = { headers: { authorization: `Bearer ${okRes.body.token}` } };
+    const mockRes = {
+      status(code) {
+        statusCode = code;
+        return this;
+      },
+      json() {
+        return this;
+      },
+    };
+    await protect(req, mockRes, () => {
+      nextCalled = true;
+    });
+    assert.equal(statusCode, 200);
+    assert.equal(nextCalled, true);
+    assert.equal(req.user.role, 'admin');
+    assert.equal(req.user.email, 'kriti.owner@themeowfashion.com');
+  } finally {
+    if (prevEmail === undefined) delete process.env.ADMIN_EMAIL;
+    else process.env.ADMIN_EMAIL = prevEmail;
+    if (prevPass === undefined) delete process.env.ADMIN_PASSWORD;
+    else process.env.ADMIN_PASSWORD = prevPass;
+  }
+});

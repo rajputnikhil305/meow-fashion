@@ -247,10 +247,9 @@ export default function App() {
                   }
                 />
 
-                {/* Admin Routes (Strictly Separated) */}
-                <Route path="/admin/login" element={<AdminLogin />} />
+                {/* Admin Routes (Strictly Separated at /kriti/admin) */}
                 <Route
-                  path="/admin"
+                  path="/kriti/admin"
                   element={
                     <AdminRoute>
                       <AdminLayout />
